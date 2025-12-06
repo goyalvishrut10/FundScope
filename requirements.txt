@@ -1,0 +1,6 @@
+streamlit>=1.30.0
+pandas>=2.0.0
+yahooquery>=2.3.0
+mftool>=2.6
+plotly>=5.18.0
+pydantic>=2.0.0
