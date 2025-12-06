@@ -1,0 +1,21 @@
+# --- Python Basics ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+
+# --- Streamlit ---
+.streamlit/
+
+# --- FundScope Specific (Safety) ---
+# We ignore the cache folder so local data isn't uploaded
+cache/
+data_store.json
+
+# --- OS Junk ---
+.DS_Store
+Thumbs.db
