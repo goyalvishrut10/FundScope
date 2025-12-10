@@ -1,6 +1,7 @@
 streamlit>=1.30.0
 pandas>=2.0.0
-yahooquery>=2.3.0
+yfinance>=0.2.33
 mftool>=2.6
 plotly>=5.18.0
 pydantic>=2.0.0
+deprecated>=1.2.13
