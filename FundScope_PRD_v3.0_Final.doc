@@ -1,0 +1,256 @@
+
+<html>
+<head>
+<style>
+    body { font-family: 'Calibri', 'Arial', sans-serif; line-height: 1.6; color: #111; max-width: 900px; margin: auto; }
+    h1 { color: #2E4053; border-bottom: 3px solid #2E4053; padding-bottom: 10px; margin-top: 40px;}
+    h2 { color: #2874A6; margin-top: 30px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+    h3 { color: #1F618D; margin-top: 25px; }
+    li { margin-bottom: 8px; }
+    .code { background-color: #f4f6f7; padding: 15px; font-family: 'Consolas', monospace; border: 1px solid #ccc; display: block; white-space: pre-wrap; border-radius: 4px; font-size: 0.9em; }
+    .structure { background-color: #e8f8f5; padding: 15px; border-left: 5px solid #1abc9c; font-family: monospace; white-space: pre; }
+    table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background-color: #f2f2f2; }
+</style>
+</head>
+<body>
+
+<h1>📝 Product Requirements Document (PRD): FundScope</h1>
+
+<p><strong>Project Name:</strong> FundScope<br>
+<strong>Version:</strong> 3.0 (Complete Implementation Spec)<br>
+<strong>Primary Goal:</strong> To provide retail investors with a "Portfolio Doctor" that analyzes concentration risk, hidden overlap, and true costs, using a hybrid Stock/Fund input system.</p>
+
+<hr>
+
+<h2>1. Product Overview</h2>
+<h3>1.1 The Problem</h3>
+<p>Retail investors lack tools to see "inside" their mutual funds. They often hold "Closet Index Funds"—owning the same stocks (e.g., HDFC Bank, Reliance) through different schemes. Additionally, mixing Direct Stocks and Mutual Funds in one analysis is difficult due to unit mismatches.</p>
+
+<h3>1.2 The Solution</h3>
+<p>A Python-based analysis engine that normalizes all assets into a "True Rupee Exposure" view. It allows users to input Shares for stocks and Value for funds, automatically blending them into a single risk dashboard.</p>
+
+<h3>1.3 Key Philosophies</h3>
+<ul>
+    <li><strong>Fear > Greed:</strong> Prioritize showing Risk (Red Flags) over Returns.</li>
+    <li><strong>Precision Input:</strong> Match user mental models (Shares for Stocks, Value for Funds).</li>
+    <li><strong>Type Safety:</strong> Strict Python data handling to prevent financial calculation errors.</li>
+</ul>
+
+<hr>
+
+<h2>2. Functional Modules (The "What")</h2>
+
+<h3>Module A: The Portfolio Doctor (MVP Core)</h3>
+<ul>
+    <li><strong>Core Feature: "The Hybrid Blender":</strong>
+        <ul>
+            <li><strong>Step 1 (Convert):</strong> Calculates Stock Value = <code>Quantity × Live Price</code>.</li>
+            <li><strong>Step 2 (Unpack):</strong> Unpacks Mutual Funds into underlying stocks.</li>
+            <li><strong>Step 3 (Aggregate):</strong> Sums total Rupees per Stock and per Sector.</li>
+        </ul>
+    </li>
+    <li><strong>Visualizations:</strong>
+        <ul>
+            <li><strong>Level 1 (Sector):</strong> Pie Chart (>30% Alert).</li>
+            <li><strong>Level 2 (Stock):</strong> Bar Chart (>10% Alert).</li>
+            <li><strong>Level 3 (Attribution):</strong> "Culprit Table" (Which fund is causing the risk?).</li>
+        </ul>
+    </li>
+    <li><strong>AI Insights Widget:</strong>
+        <ul>
+            <li><strong>Location:</strong> Top of Dashboard.</li>
+            <li><strong>Function:</strong> Sends aggregated Sector Data to LLM (Gemini).</li>
+            <li><strong>Output:</strong> Plain English summary (e.g., <em>"Warning: You are heavily exposed to Banks. If interest rates rise, 40% of your portfolio is at risk."</em>).</li>
+        </ul>
+    </li>
+</ul>
+
+<h3>Module B: The Comparator</h3>
+<ul>
+    <li><strong>Time Machine:</strong> Growth of ₹1 Lakh over 1, 3, 5 years.</li>
+    <li><strong>Fee Bite:</strong> Cumulative 20-year cost of Expense Ratio.</li>
+    <li><strong>Overlap Venn:</strong> Visualizes stock duplication between two funds.</li>
+</ul>
+
+<h3>Module C: The Screener</h3>
+<ul>
+    <li><strong>Garbage Filter:</strong> Auto-exclude funds with <3 years history or <500 Cr AUM.</li>
+    <li><strong>Sleep Well Score:</strong> Ranking based on volatility-adjusted returns.</li>
+</ul>
+
+<hr>
+
+<h2>3. System Architecture (The "How")</h2>
+<p>Adheres to <strong>Clean Architecture</strong> (Onion Model).</p>
+
+<h3>3.1 Domain Layer (Inner Core)</h3>
+<p>Pure Python Entities. No dependencies.</p>
+<ul>
+    <li><strong><code>Asset</code> (Abstract):</strong> Base class.</li>
+    <li><strong><code>MutualFund</code>:</strong> Has <code>holdings_list</code>.</li>
+    <li><strong><code>DirectStock</code>:</strong> Has <code>current_price</code>, <code>sector</code>.</li>
+    <li><strong><code>PortfolioPosition</code> (CRITICAL):</strong>
+        <ul>
+            <li>Field <code>quantity</code> (float): For Stocks.</li>
+            <li>Field <code>manual_value</code> (float): For Funds.</li>
+            <li>Property <code>current_value</code>: Logic returns <code>manual_value</code> OR <code>(quantity * asset.price)</code>.</li>
+        </ul>
+    </li>
+</ul>
+
+<h3>3.2 Application Layer (Use Cases)</h3>
+<ul>
+    <li><code>PortfolioBlenderService</code>: Aggregation Logic.</li>
+    <li><code>SmartSearchService</code>: Ranking "Direct" vs "Regular".</li>
+    <li><code>RecommendationEngine</code>: Implements Precision Principle.</li>
+</ul>
+
+<h3>3.3 Infrastructure Layer (Adapters)</h3>
+<ul>
+    <li><code>HybridDataRepository</code>: Fetches from <code>mftool</code> & <code>yahooquery</code>.</li>
+    <li><code>JsonCacheManager</code>: Persistent 24h local cache.</li>
+</ul>
+
+<h3>3.4 UI Layer</h3>
+<ul>
+    <li>Framework: Streamlit.</li>
+    <li>Charts: Plotly Express.</li>
+</ul>
+
+<h3>3.5 Project Directory Structure</h3>
+<p>The code must strictly follow this folder hierarchy:</p>
+<div class="structure">
+FundScope/
+├── config.py                 # Global Settings (Search delay, Cache paths)
+├── domain/                   # LAYER 1: The Logic Core
+│   ├── __init__.py
+│   ├── models.py             # Type-Safe Data Structures (Asset, PortfolioPosition)
+│   └── interfaces.py         # Abstract Base Classes (IDataRepository)
+├── application/              # LAYER 2: Use Cases
+│   ├── __init__.py
+│   ├── blender.py            # math logic
+│   └── services.py           # Search & Recommendation logic
+├── infrastructure/           # LAYER 3: External Connections
+│   ├── __init__.py
+│   ├── repository.py         # MFTool/YahooQuery Implementation
+│   └── cache_manager.py      # JSON Read/Write Logic
+├── app.py                    # LAYER 4: Streamlit UI
+└── .gitignore                # Ignore cache/ directory
+</div>
+
+<hr>
+
+<h2>4. Specific Algorithm & Logic Details</h2>
+
+<h3>4.1 Smart Input Logic (Hybrid)</h3>
+<table>
+    <tr>
+        <th>Asset Type</th>
+        <th>Input Required</th>
+        <th>Calculation Logic</th>
+    </tr>
+    <tr>
+        <td><strong>Direct Stock</strong></td>
+        <td>Quantity (Shares)</td>
+        <td><code>Value = Quantity * Live_API_Price</code><br><em>Fallback: If API fails, ask user for Manual Value.</em></td>
+    </tr>
+    <tr>
+        <td><strong>Mutual Fund</strong></td>
+        <td>Current Value (₹)</td>
+        <td><code>Value = User_Input</code></td>
+    </tr>
+</table>
+
+<h3>4.2 Search & Selection</h3>
+<ul>
+    <li><strong>Trigger:</strong> ENTER key only (No debounce).</li>
+    <li><strong>UI:</strong> Dropdown Selection (Name + ID).</li>
+    <li><strong>Ranking:</strong> Query "Regular" → Prioritize Regular. Query "Direct" → Prioritize Direct. Default → Direct.</li>
+</ul>
+
+<h3>4.3 Error Handling & The Math of Failure</h3>
+<ul>
+    <li><strong>Scenario:</strong> User adds Fund A (₹50k), Fund B (₹50k), Fund C (₹50k). Fund C API fails.</li>
+    <li><strong>System Action:</strong>
+        <ol>
+            <li>Log error internally.</li>
+            <li>Mark Fund C as "Unanalyzed Asset."</li>
+            <li><strong>Re-Base Calculation:</strong> The Pie Chart must represent 100% of the <em>Analyzed</em> Amount (₹1 Lakh), not the Total Amount (₹1.5 Lakhs).</li>
+            <li><strong>UI Notice:</strong> Show a warning toast: <em>"Analysis covers ₹1.0L of your ₹1.5L portfolio. Fund C data unavailable."</em></li>
+        </ol>
+    </li>
+</ul>
+
+<hr>
+
+<h2>5. Data Dictionary & Storage</h2>
+<p><strong>File:</strong> <code>cache/data_store.json</code></p>
+<div class="code">
+{
+  "assets": {
+    "RELIANCE.NS": {
+      "name": "Reliance Industries",
+      "type": "DIRECT_STOCK",
+      "price": 2450.00,
+      "sector": "Energy"
+    },
+    "0P0000XW8F.BO": {
+      "name": "Axis Bluechip",
+      "type": "MUTUAL_FUND",
+      "holdings": [...]
+    }
+  }
+}
+</div>
+
+<hr>
+
+<h2>6. User Experience (UX) Flow</h2>
+<ol>
+    <li><strong>Input (Sidebar):</strong> Search (Enter) → Select (Dropdown) → Input (Shares OR Value) → Add.</li>
+    <li><strong>Analyze:</strong> Triggers the Blender.</li>
+    <li><strong>Output (Dashboard):</strong>
+        <ul>
+            <li>Header: AI Insight Text Box + Risk Alert.</li>
+            <li>Tab 1: Charts (Pie/Bar).</li>
+            <li>Tab 2: Attribution Table.</li>
+            <li>Tab 3: Simulator (Split Screen).</li>
+        </ul>
+    </li>
+</ol>
+
+<hr>
+
+<h2>7. Implementation Strategy</h2>
+
+<h3>Phase 0: Setup</h3>
+<ul>
+    <li>Force Python 3.10+. Lock dependencies (streamlit, pandas, yahooquery, mftool).</li>
+    <li>Create <code>config.py</code> with constants: <code>SEARCH_ON_ENTER = True</code>, <code>CACHE_EXPIRY = 24</code>.</li>
+</ul>
+
+<h3>Phase 1: Domain Layer</h3>
+<ul>
+    <li>Define <code>PortfolioPosition</code> with <code>@property current_value</code> logic.</li>
+    <li>Define <code>Asset</code> types using <code>dataclasses</code>.</li>
+</ul>
+
+<h3>Phase 2: Infrastructure Layer</h3>
+<ul>
+    <li>Build <code>repository.py</code>. Implement <strong>Stock Price Fetcher</strong> (Critical for Quantity -> Value conversion).</li>
+</ul>
+
+<h3>Phase 3: Application Layer</h3>
+<ul>
+    <li>Build <code>blender.py</code>. Ensure it handles the re-basing logic for failed funds.</li>
+</ul>
+
+<h3>Phase 4: UI Layer</h3>
+<ul>
+    <li>Implement the <strong>Conditional Input Widget</strong> in Streamlit (If Stock -> Show Number Input).</li>
+</ul>
+
+</body>
+</html>
